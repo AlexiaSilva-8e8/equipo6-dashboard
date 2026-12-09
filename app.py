@@ -5,10 +5,16 @@ st.title("Pronóstico de ventas semanales – Walmart (Equipo 6)")
 hist = pd.read_csv("Walmart_limpio.csv", parse_dates=["Date"])
 pron = pd.read_csv("pronostico_13_semanas.csv", parse_dates=["ds"])
 
-tienda = st.selectbox("Tienda", sorted(hist["Store"].unique()))
+# Unifica el formato de Store (acepta 45 o Store_45)
+for d in (hist, pron):
+    d["Store"] = d["Store"].astype(str).str.replace("Store_", "", regex=False).astype(int)
+
+tienda = st.selectbox("Tienda", sorted(hist["Store"].unique()),
+                      format_func=lambda s: f"Store_{s}")
 semanas = st.radio("Horizonte", [4, 13], horizontal=True)
 
 h = hist[hist["Store"] == tienda]
+h = h[h["Date"] >= h["Date"].max() - pd.Timedelta(weeks=52)]
 f = pron[(pron["Store"] == tienda) & (pron["semana"] <= semanas)]
 
 fig = go.Figure()

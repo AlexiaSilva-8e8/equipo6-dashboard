@@ -18,10 +18,11 @@ h = h[h["Date"] >= h["Date"].max() - pd.Timedelta(weeks=52)]
 f = pron[(pron["Store"] == tienda) & (pron["semana"] <= semanas)]
 
 fig = go.Figure()
-fig.add_scatter(x=h["Date"], y=h["Weekly_Sales"], name="Histórico")
-fig.add_scatter(x=f["ds"], y=f["yhat"], name="Pronóstico")
-fig.add_scatter(x=f["ds"], y=f["yhat_upper"], line=dict(width=0), showlegend=False)
-fig.add_scatter(x=f["ds"], y=f["yhat_lower"], fill="tonexty", line=dict(width=0), name="Intervalo")
+fig.add_scatter(x=h["Date"], y=h["Weekly_Sales"], name="Histórico", mode="lines")
+fig.add_scatter(x=f["ds"], y=f["yhat_upper"], mode="lines", line=dict(width=0), showlegend=False)
+fig.add_scatter(x=f["ds"], y=f["yhat_lower"], mode="lines", fill="tonexty",
+                fillcolor="rgba(255,165,0,0.3)", line=dict(width=0), name="Intervalo")
+fig.add_scatter(x=f["ds"], y=f["yhat"], mode="lines", line=dict(color="orange"), name="Pronóstico")
 st.plotly_chart(fig, use_container_width=True)
 
 st.dataframe(f)
